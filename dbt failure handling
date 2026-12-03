@@ -11,3 +11,19 @@ then
 
     exit 1
 fi
+
+
+
+ERROR_MSG=$(executetransform copyright 2>&1)
+
+if [[ $? -ne 0 ]]
+then
+    echo "Transformed FAILED, exited with a ONE"
+    echo "ERROR"
+
+    printf '%s\n' "$ERROR_MSG" | \
+        mailx -s "Copyright DBT Execution Failed" \
+        your_email@company.com
+
+    exit 1
+fi
