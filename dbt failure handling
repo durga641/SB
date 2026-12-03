@@ -1,0 +1,13 @@
+LOG_FILE="/tmp/copyright_dbt_$(date +%Y%m%d_%H%M%S).log"
+
+executetransform copyright > "$LOG_FILE" 2>&1
+
+if [[ $? -ne 0 ]]
+then
+    echo "DBT Transformation FAILED"
+
+    mailx -s "ALERT: Copyright DBT Execution Failed" \
+        your_email@company.com < "$LOG_FILE"
+
+    exit 1
+fi
