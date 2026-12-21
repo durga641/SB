@@ -1,0 +1,47 @@
+Act as a senior Python and Snowflake data engineer.
+
+Create two completely independent Python programs to transfer data between PROD and DEV Snowflake accounts using Parquet files on an AWS EC2 Linux instance.
+
+PART 1: export_prod.py
+
+- Connect exclusively to PROD Snowflake using private key authentication.
+- Read source table names from a configuration file.
+- Extract data using fetch_arrow_batches().
+- Write directly to Parquet using PyArrow with Snappy compression.
+- Preserve FLOAT as 64-bit DOUBLE, DECIMAL precision and scale, timestamps, NULLs and empty strings.
+- Do not use Pandas, CSV, rounding or string conversions.
+- Generate separate Parquet files for each table.
+- Generate a metadata JSON file containing table name, column names, data types, row count and file checksums.
+- Close the PROD connection after extraction.
+- This program must have no DEV connection or credentials.
+
+PART 2: import_dev.py
+
+- Connect exclusively to DEV Snowflake using private key authentication.
+- Read the previously generated Parquet files and metadata JSON.
+- Validate file checksums and destination schema compatibility.
+- Create a temporary internal Snowflake stage.
+- Upload Parquet files using PUT with AUTO_COMPRESS=FALSE.
+- Load into existing destination tables using COPY INTO with:
+  TYPE = PARQUET
+  MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE
+  USE_LOGICAL_TYPE = TRUE
+  ON_ERROR = ABORT_STATEMENT
+- Preserve original FLOAT precision without rounding or casting.
+- Validate loaded row counts against metadata.
+- Prevent duplicate loads during retries.
+- Remove temporary stage after successful execution.
+- This program must have no PROD connection or credentials.
+
+COMMON REQUIREMENTS:
+
+- Both programs must execute independently at different times.
+- Separate configuration files and credentials for each environment.
+- Local Parquet files and metadata are the only interface between programs.
+- Support multiple tables.
+- Implement logging, exception handling and memory-efficient processing.
+- Do not truncate destination tables without explicit configuration.
+- Provide complete executable code, requirements.txt, sample configuration files and execution commands.
+
+Primary objective:
+Prevent precision loss during data migration, particularly for Snowflake FLOAT columns, so that MINUS queries used for dbt validation do not produce false mismatches.
